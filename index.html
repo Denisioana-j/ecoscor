@@ -84,7 +84,7 @@
                 </button>
                 <div id="user-logged-in" class="hidden flex items-center space-x-3 bg-emerald-50 px-4 py-2.5 rounded-2xl border border-emerald-100">
                     <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
-                    <span class="text-sm font-bold text-emerald-950">Cartela #VR-2026-ACTIVE</span>
+                    <span id="user-rfid-badge" class="text-sm font-bold text-emerald-950">Cartela #VR-2026-ACTIVE</span>
                     <button onclick="logout()" class="text-xs text-red-600 hover:text-red-800 font-bold pl-2 border-l border-emerald-200 smooth-transition">Deconectare</button>
                 </div>
             </div>
@@ -100,26 +100,51 @@
     <!-- SPATIU CENTRAL PENTRU COMPONENTE -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow">
 
-        <!-- ==================== SECȚIUNEA 1: FORMULAR CONECTARE RFID ==================== -->
-        <section id="login-section" class="max-w-md mx-auto bg-white border border-slate-200 p-8 rounded-3xl shadow-xl my-8 smooth-transition">
-            <div class="text-center mb-8">
-                <span class="bg-emerald-50 text-emerald-700 text-xs px-3 py-1 rounded-full font-extrabold tracking-wider uppercase mb-2 inline-block">Acces Sistem</span>
-                <h2 class="text-2xl font-black text-slate-950">Autentificare Cetățean</h2>
-                <p class="text-sm text-slate-500 mt-2">Introdu datele cartelei tale unice RFID emise de Primărie pentru a vizualiza datele live.</p>
-            </div>
-            <form onsubmit="handleLogin(event)" class="space-y-5">
+        <!-- ==================== MODAL AFISARE COD RFID NOU ==================== -->
+        <div id="rfid-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white max-w-md w-full rounded-3xl p-8 border border-slate-100 shadow-2xl text-center space-y-6">
+                <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl"><i class="fa-solid fa-id-card"></i></div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Cod Unic Cartelă RFID</label>
+                    <h3 class="text-2xl font-black text-slate-950">Înregistrare Finalizată!</h3>
+                    <p class="text-sm text-slate-500 mt-2">Iată codul tău unic de cartelă RFID generat de rețeaua Focșani Smart. Notează-l pentru a te putea conecta și din alte browsere!</p>
+                </div>
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 font-mono text-xl font-bold text-emerald-600 tracking-wider select-all" id="generated-rfid-code">
+                    SMART-VR-2026-XXXX
+                </div>
+                <p class="text-xs text-slate-400"><i class="fa-solid fa-info-circle"></i> Poți folosi atât adresa de e-mail, cât și acest cod RFID pentru a te autentifica pe viitor.</p>
+                <button onclick="closeRFIDModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl smooth-transition shadow-lg shadow-emerald-50">
+                    Am înțeles, intră în cont!
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== SECȚIUNEA 1: FORMULAR CONECTARE / ÎNREGISTRARE ==================== -->
+        <section id="login-section" class="max-w-md mx-auto bg-white border border-slate-200 p-8 rounded-3xl shadow-xl my-8 smooth-transition">
+            
+            <!-- Tab-uri de selectare Mod -->
+            <div class="flex border-b border-slate-100 mb-6">
+                <button onclick="toggleAuthTab('login')" id="tab-btn-login" class="w-1/2 pb-3 text-center text-sm font-bold border-b-2 border-emerald-600 text-emerald-600 smooth-transition">Conectare</button>
+                <button onclick="toggleAuthTab('register')" id="tab-btn-register" class="w-1/2 pb-3 text-center text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-600 smooth-transition">Creare Cont</button>
+            </div>
+
+            <!-- FORMULAR DE CONECTARE -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-black text-slate-950">Autentificare Cetățean</h2>
+                    <p class="text-xs text-slate-500 mt-1">Introdu e-mailul sau codul cartelei tale RFID pentru logare.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">E-mail sau Cod RFID</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-id-card"></i></span>
-                        <input id="login-rfid-input" type="text" required placeholder="Ex: SMART-VR-2026-009X" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                        <input id="login-identifier-input" type="text" required placeholder="Ex: SMART-VR-2026-009X sau email@test.com" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Parolă de Siguranță</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-lock"></i></span>
-                        <input type="password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                        <input id="login-password-input" type="password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
                     </div>
                 </div>
                 <div class="flex items-center justify-between text-xs">
@@ -128,6 +153,46 @@
                 </div>
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl smooth-transition shadow-lg shadow-emerald-100 hover:shadow-emerald-200 flex items-center justify-center">
                     <i class="fa-solid fa-shield-halved mr-2"></i> Conectare Securizată
+                </button>
+            </form>
+
+            <!-- FORMULAR DE ÎNREGISTRARE COLEG / USER -->
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-5 hidden">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-black text-slate-950">Înregistrare în Rețea</h2>
+                    <p class="text-xs text-slate-500 mt-1">Creează-ți un cont pentru a primi cartela RFID virtuală.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Nume Complet Coleg</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-user"></i></span>
+                        <input id="register-name-input" type="text" required placeholder="Ex: Andrei Ionescu" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Adresă E-mail</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-envelope"></i></span>
+                        <input id="register-email-input" type="email" required placeholder="Ex: andrei@scoli-focsani.ro" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Parolă</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                        <input id="register-password-input" type="password" required placeholder="Creează o parolă de acces" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Cartier de Reședință</label>
+                    <select id="register-neighborhood" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition text-slate-700">
+                        <option value="centru">Centru (Bld. Unirii)</option>
+                        <option value="sud">Cartier Sud</option>
+                        <option value="obor">Zona Obor / Piață</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-slate-950 hover:bg-emerald-600 text-white font-bold py-4 rounded-2xl smooth-transition shadow-lg shadow-slate-100 hover:shadow-emerald-200 flex items-center justify-center">
+                    <i class="fa-solid fa-circle-plus mr-2"></i> Creează Cont & Generează RFID
                 </button>
             </form>
         </section>
@@ -142,11 +207,11 @@
                     <div class="bg-amber-500/10 p-3 rounded-2xl text-amber-700"><i class="fa-solid fa-circle-user text-2xl"></i></div>
                     <div>
                         <h3 class="font-extrabold text-amber-950">Mod Vizualizare Publică</h3>
-                        <p class="text-sm text-amber-800 mt-1">Sunt afișate datele generice. Conectează-te cu codul cartelei tale RFID pentru a debloca reducerile la taxe și istoricul tău fizic.</p>
+                        <p class="text-sm text-amber-800 mt-1">Sunt afișate datele generice. Înregistrează-te sau Conectează-te cu contul colegilor tăi pentru a monitoriza evoluția proprie live!</p>
                     </div>
                 </div>
                 <button onclick="showSection('login-section')" class="bg-amber-950 hover:bg-amber-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold smooth-transition shrink-0">
-                    Autentificare Rapidă
+                    Conectează-te / Înregistrează-te
                 </button>
             </div>
 
@@ -189,7 +254,7 @@
                     <div>
                         <div class="text-5xl font-black text-slate-950 tracking-tight"><span id="trash-weight">42.8</span> <span class="text-lg font-bold text-slate-400">Kg</span></div>
                         <div class="flex flex-wrap gap-3 mt-3 text-xs">
-                            <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-droplet mr-1"></i> PET: <span id="pet-weight-disp">18.0</span>kg</span>
+                            <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-droplet mr-1"></i> PET/Plastic: <span id="pet-weight-disp">18.0</span>kg</span>
                             <span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-box mr-1"></i> Hârtie: <span id="paper-weight-disp">24.8</span>kg</span>
                             <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-wine-glass mr-1"></i> Sticlă: <span id="glass-weight-disp">0.0</span>kg</span>
                         </div>
@@ -268,7 +333,7 @@
 
                     <div class="flex justify-end pt-2">
                         <button onclick="simulateDeposit()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl text-sm font-bold smooth-transition shadow-lg shadow-emerald-50 flex items-center">
-                            <i class="fa-solid fa-circle-arrow-down mr-2"></i> Execută Depunere Simulată
+                            <i class="fa-solid fa-circle-arrow-down mr-2"></i> Execută Depunere Reală/Simulată
                         </button>
                     </div>
                 </div>
@@ -330,23 +395,7 @@
                             </tr>
                         </thead>
                         <tbody id="transaction-rows" class="divide-y divide-slate-100 font-medium text-slate-700">
-                            <!-- Tranzacții implicite -->
-                            <tr>
-                                <td class="py-4 px-6 text-slate-400 font-mono">#TRX-9482</td>
-                                <td class="py-4 px-6">Stația Smart 01 - Bld. Unirii (Centru)</td>
-                                <td class="py-4 px-6"><span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold">Plastic (PET)</span></td>
-                                <td class="py-4 px-6">18.0 Kg</td>
-                                <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i> Validat automat</td>
-                                <td class="py-4 px-6 text-emerald-600 text-right font-bold">+270 Pct</td>
-                            </tr>
-                            <tr>
-                                <td class="py-4 px-6 text-slate-400 font-mono">#TRX-9310</td>
-                                <td class="py-4 px-6">Stația Smart 03 - Zona Obor</td>
-                                <td class="py-4 px-6"><span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg text-xs font-bold">Carton/Hârtie</span></td>
-                                <td class="py-4 px-6">24.8 Kg</td>
-                                <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i> Validat automat</td>
-                                <td class="py-4 px-6 text-emerald-600 text-right font-bold">+248 Pct</td>
-                            </tr>
+                            <!-- Rândurile de tranzacții vor fi controlate și generate exclusiv de baza de date locală -->
                         </tbody>
                     </table>
                 </div>
@@ -445,7 +494,7 @@
                         </div>
                     </div>
 
-                    <!-- COMPETIȚIE INTRE CARTIERE (GAMIFICATION EXTRA) -->
+                    <!-- COMPETIȚIE INTRE CARTIERE -->
                     <div class="bg-slate-900 text-white p-5 rounded-2xl space-y-4">
                         <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-medal mr-1"></i> Competiția Cartiere Curate Focșani</h4>
                         <div class="space-y-3">
@@ -477,7 +526,7 @@
         </section>
 
 
-        <!-- ==================== SECȚIUNEA 4: PRINTER 3D & CONFIGURATOR STL (NOU!) ==================== -->
+        <!-- ==================== SECȚIUNEA 4: PRINTER 3D & CONFIGURATOR STL ==================== -->
         <section id="3d-printer" class="hidden space-y-8 animate-fadeIn">
             <div>
                 <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold uppercase">Prototip Local</span>
@@ -535,7 +584,7 @@
                         
                         <!-- Capacul variabil colorat -->
                         <div id="stl-preview-lid" class="w-full h-8 bg-emerald-500 smooth-transition flex items-center justify-center text-white text-[10px] font-bold">
-                            Ffantă Cititor RFID
+                            Fantă Cititor RFID
                         </div>
 
                         <!-- Linii divizoare compartimente -->
@@ -610,7 +659,7 @@
                     <!-- Articolul 3 -->
                     <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden smooth-transition">
                         <button onclick="toggleAccordion(3)" class="w-full text-left px-6 py-4 font-bold text-slate-900 bg-slate-50/50 hover:bg-slate-50 flex justify-between items-center smooth-transition">
-                            <span>Articolul 3. Procedura de Penalizare Fecală (Sistemul de Sancțiuni)</span>
+                            <span>Articolul 3. Procedura de Sancțiuni în Caz de Neconformitate</span>
                             <i id="acc-icon-3" class="fa-solid fa-chevron-down text-slate-400 smooth-transition"></i>
                         </button>
                         <div id="acc-content-3" class="hidden px-6 py-4 text-xs text-slate-600 border-t border-slate-100 leading-relaxed space-y-2">
@@ -661,7 +710,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Nume Complet Cetățean</label>
-                        <input type="text" required placeholder="Ex: Popescu Gheorghe" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                        <input id="complaint-name" type="text" required placeholder="Ex: Popescu Gheorghe" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Cod Cartelă RFID (Opțional)</label>
@@ -719,7 +768,7 @@
 
     <!-- INTERFAȚĂ INTELIGENTĂ AI CHATBOT (DREAPTA JOS) -->
     <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-        <!-- Fereastră de chat (ascunsă implicit) -->
+        <!-- Fereastră de chat -->
         <div id="ai-chat-window" class="hidden w-80 sm:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden mb-3 flex flex-col smooth-transition">
             <!-- Header chat-bot -->
             <div class="bg-slate-950 text-white p-4 flex items-center justify-between">
@@ -740,7 +789,7 @@
                 </div>
             </div>
 
-            <!-- Întrebări Prestabile corelate direct cu detaliile temei -->
+            <!-- Întrebări Prestabile -->
             <div class="p-2.5 border-t border-slate-100 bg-white space-y-1">
                 <p class="text-[9px] font-bold text-slate-400 uppercase px-2 mb-1">Subiecte frecvente:</p>
                 
@@ -765,6 +814,310 @@
 
     <!-- LOGICA ȘI INTERACTIVITATEA JAVASCRIPT COMPLETĂ -->
     <script>
+        // ==================== BAZA DE DATE LOCALĂ (DATABASE LAYER) ====================
+        // Inițializează colecția de utilizatori în localStorage dacă nu există deja
+        function initDatabase() {
+            if (!localStorage.getItem('ecosmart_users')) {
+                // Utilizatori impliciți/mock-up pentru a nu avea baza goală la început
+                const defaultUsers = [
+                    {
+                        name: "Popescu Gheorghe",
+                        email: "gheorghe@test.com",
+                        password: "parola",
+                        rfid: "SMART-VR-2026-009X",
+                        ecoscore: 850,
+                        totalWeight: 42.8,
+                        petWeight: 18.0,
+                        paperWeight: 24.8,
+                        glassWeight: 0.0,
+                        transactions: [
+                            { id: "#TRX-9482", location: "Stația Smart 01 - Bld. Unirii", material: "Plastic (PET)", weight: 18.0, points: 270 },
+                            { id: "#TRX-9310", location: "Stația Smart 03 - Zona Obor", material: "Carton/Hârtie", weight: 24.8, points: 248 }
+                        ]
+                    }
+                ];
+                localStorage.setItem('ecosmart_users', JSON.stringify(defaultUsers));
+            }
+        }
+        initDatabase();
+
+        // Obține datele utilizatorului curent din sesiune
+        let currentUser = JSON.parse(sessionStorage.getItem('ecosmart_logged_user')) || null;
+
+        // Comutator între tab-urile de Conectare și Înregistrare
+        function toggleAuthTab(mode) {
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnRegister = document.getElementById('tab-btn-register');
+            const formLogin = document.getElementById('login-form');
+            const formRegister = document.getElementById('register-form');
+
+            if (mode === 'login') {
+                btnLogin.className = "w-1/2 pb-3 text-center text-sm font-bold border-b-2 border-emerald-600 text-emerald-600 smooth-transition";
+                btnRegister.className = "w-1/2 pb-3 text-center text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-600 smooth-transition";
+                formLogin.classList.remove('hidden');
+                formRegister.classList.add('hidden');
+            } else {
+                btnLogin.className = "w-1/2 pb-3 text-center text-sm font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-600 smooth-transition";
+                btnRegister.className = "w-1/2 pb-3 text-center text-sm font-bold border-b-2 border-emerald-600 text-emerald-600 smooth-transition";
+                formLogin.classList.add('hidden');
+                formRegister.classList.remove('hidden');
+            }
+        }
+
+        // Gestionare Proces Înregistrare Utilizator (Coleg)
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('register-name-input').value.trim();
+            const email = document.getElementById('register-email-input').value.trim().toLowerCase();
+            const password = document.getElementById('register-password-input').value;
+            const neighborhood = document.getElementById('register-neighborhood').value;
+
+            let users = JSON.parse(localStorage.getItem('ecosmart_users'));
+
+            // Verificare e-mail duplicat
+            if (users.find(u => u.email === email)) {
+                showToast("Acest e-mail este deja înregistrat în rețeaua Focșani!");
+                return;
+            }
+
+            // Generare COD RFID UNIC (SMART-VR-2026-XXXX)
+            const randomID = Math.floor(1000 + Math.random() * 9000);
+            const rfidCode = `SMART-VR-2026-${randomID}`;
+
+            // Creare obiect utilizator nou
+            const newUser = {
+                name: name,
+                email: email,
+                password: password,
+                rfid: rfidCode,
+                neighborhood: neighborhood,
+                ecoscore: 500, // Pornește de la un scor neutru de 500
+                totalWeight: 0.0,
+                petWeight: 0.0,
+                paperWeight: 0.0,
+                glassWeight: 0.0,
+                transactions: []
+            };
+
+            // Salvare în "baza de date" (localStorage)
+            users.push(newUser);
+            localStorage.setItem('ecosmart_users', JSON.stringify(users));
+
+            // Setare sesiune activă
+            currentUser = newUser;
+            sessionStorage.setItem('ecosmart_logged_user', JSON.stringify(currentUser));
+
+            // Afișare Modal cu Codul RFID Generat
+            document.getElementById('generated-rfid-code').innerText = rfidCode;
+            document.getElementById('rfid-modal').classList.remove('hidden');
+
+            event.target.reset();
+        }
+
+        // Închidere modal și redirecționare pe Dashboard
+        function closeRFIDModal() {
+            document.getElementById('rfid-modal').classList.add('hidden');
+            updateUIForLoggedInUser();
+            showSection('dashboard');
+        }
+
+        // Gestionare Proces Conectare
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const identifier = document.getElementById('login-identifier-input').value.trim().toLowerCase();
+            const password = document.getElementById('login-password-input').value;
+
+            const users = JSON.parse(localStorage.getItem('ecosmart_users'));
+
+            // Căutare după e-mail SAU după codul RFID
+            const user = users.find(u => (u.email === identifier || u.rfid.toLowerCase() === identifier) && u.password === password);
+
+            if (!user) {
+                showToast("Date de acces incorecte! Verifică e-mail-ul sau codul cartelei.");
+                return;
+            }
+
+            // Salvare sesiune
+            currentUser = user;
+            sessionStorage.setItem('ecosmart_logged_user', JSON.stringify(currentUser));
+
+            showToast(`Bun venit înapoi, ${user.name}!`);
+            updateUIForLoggedInUser();
+            showSection('dashboard');
+            event.target.reset();
+        }
+
+        // Actualizare elemente interfață pentru starea conectat
+        function updateUIForLoggedInUser() {
+            if (currentUser) {
+                // Navbar
+                document.getElementById('login-nav-btn').classList.add('hidden');
+                document.getElementById('user-logged-in').classList.remove('hidden');
+                document.getElementById('user-rfid-badge').innerText = `Cartela #${currentUser.rfid}`;
+                
+                // Dashboard notice
+                document.getElementById('dashboard-anon-notice').classList.add('hidden');
+
+                // Formular reclamații (auto-completare date cont)
+                document.getElementById('complaint-name').value = currentUser.name;
+                document.getElementById('complaint-rfid').value = currentUser.rfid;
+
+                // Populare date statistice live din contul utilizatorului
+                renderUserStats();
+            }
+        }
+
+        // Redare statistici specifice utilizatorului logat
+        function renderUserStats() {
+            if (!currentUser) return;
+
+            document.getElementById('ecoscore-value').innerText = currentUser.ecoscore;
+            document.getElementById('ecoscore-progress').style.width = (currentUser.ecoscore / 10) + "%";
+            document.getElementById('trash-weight').innerText = currentUser.totalWeight.toFixed(1);
+            document.getElementById('pet-weight-disp').innerText = currentUser.petWeight.toFixed(1);
+            document.getElementById('paper-weight-disp').innerText = currentUser.paperWeight.toFixed(1);
+            document.getElementById('glass-weight-disp').innerText = currentUser.glassWeight.toFixed(1);
+
+            // Calculează reducere dinamică în funcție de EcoScore
+            let discount = "0%";
+            if (currentUser.ecoscore >= 800) discount = "20% Reducere";
+            else if (currentUser.ecoscore >= 600) discount = "15% Reducere";
+            else if (currentUser.ecoscore >= 400) discount = "10% Reducere";
+            else discount = "0% (Nivel critic)";
+            document.getElementById('discount-preview-text').innerText = discount;
+
+            // Schimbă culoarea insignei de pe cardul EcoScor
+            const badge = document.getElementById('ecoscore-badge');
+            if (currentUser.ecoscore >= 800) {
+                badge.innerText = "ECO-MASTER";
+                badge.className = "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] px-3 py-1 rounded-full font-extrabold tracking-wider";
+            } else if (currentUser.ecoscore >= 500) {
+                badge.innerText = "ECO-ACTIV";
+                badge.className = "bg-blue-500/20 text-blue-300 border border-blue-500/30 text-[10px] px-3 py-1 rounded-full font-extrabold tracking-wider";
+            } else {
+                badge.innerText = "NEGLIJENT";
+                badge.className = "bg-red-500/20 text-red-300 border border-red-500/30 text-[10px] px-3 py-1 rounded-full font-extrabold tracking-wider";
+            }
+
+            // Generare rânduri tabel istoric
+            const tbody = document.getElementById('transaction-rows');
+            tbody.innerHTML = '';
+
+            if (currentUser.transactions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-6 text-center text-slate-400">Nicio depunere înregistrată încă pe această cartelă.</td></tr>`;
+            } else {
+                currentUser.transactions.forEach(trx => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="py-4 px-6 text-slate-400 font-mono">${trx.id}</td>
+                        <td class="py-4 px-6">${trx.location}</td>
+                        <td class="py-4 px-6"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-bold">${trx.material}</span></td>
+                        <td class="py-4 px-6">${trx.weight.toFixed(1)} Kg</td>
+                        <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i> Validat automat</td>
+                        <td class="py-4 px-6 text-emerald-600 text-right font-bold">+${trx.points} Pct</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+        }
+
+        // Deconectare și revenire la starea publică
+        function logout() {
+            sessionStorage.removeItem('ecosmart_logged_user');
+            currentUser = null;
+
+            document.getElementById('login-nav-btn').classList.remove('hidden');
+            document.getElementById('user-logged-in').classList.add('hidden');
+            document.getElementById('dashboard-anon-notice').classList.remove('hidden');
+            
+            // Resetare date formular reclamații
+            document.getElementById('complaint-name').value = "";
+            document.getElementById('complaint-rfid').value = "";
+
+            // Resetare interfață la date publice generice (ale utilizatorului default din localDB)
+            const defaultUser = JSON.parse(localStorage.getItem('ecosmart_users'))[0];
+            document.getElementById('ecoscore-value').innerText = defaultUser.ecoscore;
+            document.getElementById('ecoscore-progress').style.width = (defaultUser.ecoscore / 10) + "%";
+            document.getElementById('trash-weight').innerText = defaultUser.totalWeight.toFixed(1);
+            document.getElementById('pet-weight-disp').innerText = defaultUser.petWeight.toFixed(1);
+            document.getElementById('paper-weight-disp').innerText = defaultUser.paperWeight.toFixed(1);
+            document.getElementById('glass-weight-disp').innerText = defaultUser.glassWeight.toFixed(1);
+            document.getElementById('discount-preview-text').innerText = "15%";
+
+            // Redare tabel implicit
+            const tbody = document.getElementById('transaction-rows');
+            tbody.innerHTML = '';
+            defaultUser.transactions.forEach(trx => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="py-4 px-6 text-slate-400 font-mono">${trx.id}</td>
+                    <td class="py-4 px-6">${trx.location}</td>
+                    <td class="py-4 px-6"><span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold">${trx.material}</span></td>
+                    <td class="py-4 px-6">${trx.weight.toFixed(1)} Kg</td>
+                    <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i> Validat automat</td>
+                    <td class="py-4 px-6 text-emerald-600 text-right font-bold">+${trx.points} Pct</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            showToast("Sesiunea cartelei RFID s-a închis.");
+            showSection('dashboard');
+        }
+
+        // Executare depunere simulată (Salvează progresul direct pe contul activ al utilizatorului/colegului)
+        function simulateDeposit() {
+            if (!currentUser) {
+                showToast("Trebuie să te conectezi sau să îți creezi un cont de coleg pentru a înregistra depunerea!");
+                showSection('login-section');
+                return;
+            }
+
+            const materialSelect = document.getElementById('calc-material');
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const materialType = materialSelect.value;
+            const materialName = materialSelect.options[materialSelect.selectedIndex].text.split('(')[0].trim();
+            const factor = parseFloat(materialSelect.options[materialSelect.selectedIndex].getAttribute('data-factor'));
+            const scoreIncr = Math.round(weight * factor);
+
+            // 1. Actualizează datele contului local în sesiune
+            currentUser.ecoscore = Math.min(1000, currentUser.ecoscore + scoreIncr);
+            currentUser.totalWeight += weight;
+
+            if (materialType === 'plastic') currentUser.petWeight += weight;
+            else if (materialType === 'hartie') currentUser.paperWeight += weight;
+            else currentUser.glassWeight += weight;
+
+            // Generare obiect tranzacție nouă
+            const randomTrxId = "#TRX-" + Math.floor(Math.random() * 9000 + 1000);
+            currentUser.transactions.unshift({
+                id: randomTrxId,
+                location: "Stația Smart 01 - Bld. Unirii",
+                material: materialName,
+                weight: weight,
+                points: scoreIncr
+            });
+
+            // 2. Salvează noul status în sessionStorage (sesiunea curentă)
+            sessionStorage.setItem('ecosmart_logged_user', JSON.stringify(currentUser));
+
+            // 3. Sincronizează și actualizează în "baza de date" (localStorage) a colegilor
+            let users = JSON.parse(localStorage.getItem('ecosmart_users'));
+            const userIndex = users.findIndex(u => u.email === currentUser.email);
+            if (userIndex !== -1) {
+                users[userIndex] = currentUser;
+                localStorage.setItem('ecosmart_users', JSON.stringify(users));
+            }
+
+            // 4. Randare UI
+            renderUserStats();
+            showToast(`Depunere confirmată! S-au înregistrat ${scoreIncr} puncte pe cartela ta.`);
+        }
+
+
+        // ==================== INTERFAȚĂ ȘI UTILS (EXISTING LOGIC) ====================
+        
         // Setare ceas live pentru realism rețea
         function updateLiveTime() {
             const timeSpan = document.getElementById('live-time');
@@ -782,58 +1135,6 @@
                 document.getElementById(id).classList.add('hidden');
             });
             document.getElementById(sectionId).classList.remove('hidden');
-            
-            // Re-evaluare clasă activă pe navigație pentru styling discret (opțional)
-            if(window.innerWidth < 640) {
-                document.getElementById('ai-chat-window').classList.add('hidden');
-            }
-        }
-
-        // Simulare autentificare cu cartela din baza de date a primăriei Focșani
-        function handleLogin(event) {
-            event.preventDefault();
-            
-            const enteredRFID = document.getElementById('login-rfid-input').value || "SMART-VR-2026-009X";
-
-            // Modificare UI în navbar
-            document.getElementById('login-nav-btn').classList.add('hidden');
-            document.getElementById('user-logged-in').classList.remove('hidden');
-            document.getElementById('dashboard-anon-notice').classList.add('hidden');
-            
-            // Completare automată coduri RFID pentru formular reclamații
-            document.getElementById('complaint-rfid').value = enteredRFID;
-
-            // Încărcare date simulate specifice
-            document.getElementById('ecoscore-value').innerText = "895";
-            document.getElementById('ecoscore-progress').style.width = "89.5%";
-            document.getElementById('trash-weight').innerText = "54.2";
-            document.getElementById('pet-weight-disp').innerText = "18.0";
-            document.getElementById('paper-weight-disp').innerText = "24.8";
-            document.getElementById('glass-weight-disp').innerText = "11.4";
-            document.getElementById('discount-preview-text').innerText = "20% Reducere";
-
-            showToast("Datele cartelei " + enteredRFID + " au fost preluate din server!");
-            showSection('dashboard');
-        }
-
-        // Deconectare și revenire la starea anonimă securizată
-        function logout() {
-            document.getElementById('login-nav-btn').classList.remove('hidden');
-            document.getElementById('user-logged-in').classList.add('hidden');
-            document.getElementById('dashboard-anon-notice').classList.remove('hidden');
-            
-            // Resetare date dashboard la starea default
-            document.getElementById('ecoscore-value').innerText = "850";
-            document.getElementById('ecoscore-progress').style.width = "85%";
-            document.getElementById('trash-weight').innerText = "42.8";
-            document.getElementById('pet-weight-disp').innerText = "18.0";
-            document.getElementById('paper-weight-disp').innerText = "24.8";
-            document.getElementById('glass-weight-disp').innerText = "0.0";
-            document.getElementById('discount-preview-text').innerText = "15%";
-            document.getElementById('complaint-rfid').value = "";
-
-            showToast("Sesiunea cartelei RFID s-a închis.");
-            showSection('dashboard');
         }
 
         // Calculatorul Inteligent de EcoScore (Live Update pe Sliders)
@@ -855,45 +1156,7 @@
             document.getElementById('calc-tax-out').innerText = "+" + taxDiscount + "%";
         }
 
-        // Executare depunere simulată (Modifică live istoricul de tranzacții din tabel)
-        function simulateDeposit() {
-            const materialSelect = document.getElementById('calc-material');
-            const weight = parseFloat(document.getElementById('calc-weight').value);
-            const materialName = materialSelect.options[materialSelect.selectedIndex].text.split('(')[0].trim();
-            const factor = parseFloat(materialSelect.options[materialSelect.selectedIndex].getAttribute('data-factor'));
-            const scoreIncr = Math.round(weight * factor);
-
-            // Generare rând nou de tabel
-            const tbody = document.getElementById('transaction-rows');
-            const row = document.createElement('tr');
-            row.className = "bg-emerald-50/50 font-medium text-slate-700 animate-pulse";
-            
-            const randomTrx = "#TRX-" + Math.floor(Math.random() * 9000 + 1000);
-            row.innerHTML = `
-                <td class="py-4 px-6 text-slate-400 font-mono">${randomTrx}</td>
-                <td class="py-4 px-6">Stația Smart 01 - Bld. Unirii (Centru)</td>
-                <td class="py-4 px-6"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-bold">${materialName}</span></td>
-                <td class="py-4 px-6">${weight.toFixed(1)} Kg</td>
-                <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i> Depunere Confirmată</td>
-                <td class="py-4 px-6 text-emerald-600 text-right font-bold">+${scoreIncr} Pct</td>
-            `;
-            
-            // Inserare ca prim element în tabel
-            tbody.insertBefore(row, tbody.firstChild);
-
-            // Actualizare valori de dashboard live pentru utilizator
-            const currentScore = parseInt(document.getElementById('ecoscore-value').innerText);
-            const nextScore = Math.min(1000, currentScore + scoreIncr);
-            document.getElementById('ecoscore-value').innerText = nextScore;
-            document.getElementById('ecoscore-progress').style.width = (nextScore / 10) + "%";
-
-            const currentWeight = parseFloat(document.getElementById('trash-weight').innerText);
-            document.getElementById('trash-weight').innerText = (currentWeight + weight).toFixed(1);
-
-            showToast("Depunerea s-a realizat! EcoScorul tău a fost creditat cu " + scoreIncr + " puncte.");
-        }
-
-        // Configuratorul de Model 3D STL (Actualizare visuală parametrii)
+        // Configuratorul de Model 3D STL (Actualizare vizuală parametrii)
         function updateSTLModel() {
             const capacity = document.getElementById('stl-capacity').value;
             const compartments = document.getElementById('stl-compartments').value;
@@ -923,7 +1186,7 @@
             showToast("Culoarea capacului a fost salvată în setările fișierului STL.");
         }
 
-        // Simulare descărcare fișier STL (Fără freeze)
+        // Simulare descărcare fișier STL
         function simulateSTLExport() {
             showToast("S-a generat codul G-Code! Descărcarea fișierului model_cos_focsani.stl a început.");
         }
@@ -933,7 +1196,7 @@
             const spanId = "votes-" + name;
             const span = document.getElementById(spanId);
             let currentVal = parseInt(span.innerText.replace(/,/g, ''));
-            currentVal += 10; // Adaugă 10 puncte la fiecare clic
+            currentVal += 10;
             span.innerText = currentVal.toLocaleString('en-US') + " pct";
             showToast("Ai susținut cartierul tău! Mulțumim pentru implicare.");
         }
@@ -941,8 +1204,13 @@
         // Verificator cod contract
         function verifyContractCode() {
             const inputVal = document.getElementById('contract-search-val').value.trim();
-            if(inputVal === "SMART-VR-2026-009X" || inputVal === "VR-2026-ACTIVE") {
-                showToast("Contract Valid! Asociat cu adresa: Bld. Unirii, Focșani.");
+            const users = JSON.parse(localStorage.getItem('ecosmart_users'));
+
+            // Verifică în baza de date locală
+            const foundUser = users.find(u => u.rfid.toLowerCase() === inputVal.toLowerCase());
+
+            if (inputVal === "SMART-VR-2026-009X" || foundUser) {
+                showToast(`Contract Valid! Asociat cu adresa din Focșani.`);
             } else {
                 showToast("Contractul nu figurează în baza DDSP Focșani. Încearcă: SMART-VR-2026-009X");
             }
@@ -957,7 +1225,7 @@
             icon.classList.toggle('rotate-180');
         }
 
-        // Transmitere sesizare fără blocarea paginii (Toast & Redirecționare instantă)
+        // Transmitere sesizare fără blocarea paginii
         function handleComplaintSubmit(event) {
             event.preventDefault();
             event.target.reset();
@@ -1028,8 +1296,17 @@
             }, 500);
         }
 
-        // Rulare calculator implicit la deschiderea paginii
-        updateCalculator();
+        // Încărcare inițială
+        window.onload = function() {
+            updateCalculator();
+            // Verifică dacă există deja o sesiune activă de conectare
+            if (currentUser) {
+                updateUIForLoggedInUser();
+                showSection('dashboard');
+            } else {
+                logout(); // Randează starea default publică
+            }
+        };
     </script>
 </body>
 </html>

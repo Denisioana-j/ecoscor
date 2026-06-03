@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSmart Focșani - Portal Inteligent de Reciclare Urbană</title>
+    <!-- Tailwind CSS CDN pentru performanță sporită și design fluid -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Pro Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+        }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        /* Efecte vizuale moderne de tip glassmorphism și gradienturi fine */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .text-glow {
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+        .smooth-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Stiluri personalizate pentru animații discrete */
+        @keyframes pulse-slow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        .animate-pulse-slow {
+            animation: pulse-slow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+
+    <!-- TOP NAVBAR (NAVIGAȚIE INTELIGENTĂ ȘI DESIGN PREMIUM) -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-xs">
+        <div class="max-w-7xl px-4 sm:px-6 lg:px-8 mx-auto flex items-center justify-between h-20">
+            
+            <!-- LOGO ECOSMART -->
+            <div class="flex items-center space-x-3 cursor-pointer group" onclick="showSection('dashboard')">
+                <div class="bg-emerald-600 text-white p-3 rounded-2xl shadow-lg shadow-emerald-200 group-hover:bg-emerald-700 smooth-transition flex items-center justify-center">
+                    <i class="fa-solid fa-leaf text-xl animate-bounce-slow"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold tracking-tight text-slate-950 block">EcoSmart</span>
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block -mt-1">Municipiul Focșani</span>
+                </div>
+            </div>
+
+            <!-- MENIU DE NAVIGAȚIE PRINCIPAL -->
+            <nav class="hidden lg:flex space-x-1">
+                <button onclick="showSection('dashboard')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 smooth-transition flex items-center">
+                    <i class="fa-solid fa-chart-pie mr-2 text-slate-400"></i>Bordul Meu
+                </button>
+                <button onclick="showSection('map')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 smooth-transition flex items-center">
+                    <i class="fa-solid fa-map-location-dot mr-2 text-slate-400"></i>Hartă Stații
+                </button>
+                <button onclick="showSection('3d-printer')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 smooth-transition flex items-center">
+                    <i class="fa-solid fa-cubes mr-2 text-slate-400"></i>Proiectare 3D (STL)
+                </button>
+                <button onclick="showSection('portal')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 smooth-transition flex items-center">
+                    <i class="fa-solid fa-scale-balanced mr-2 text-slate-400"></i>Portal Legislativ
+                </button>
+                <button onclick="showSection('complaints')" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-emerald-600 hover:bg-slate-100 smooth-transition flex items-center">
+                    <i class="fa-solid fa-triangle-exclamation mr-2 text-slate-400"></i>Reclamații
+                </button>
+            </nav>
+
+            <!-- CONECTARE RFID / CONT CETĂȚEAN -->
+            <div id="auth-status-container" class="flex items-center space-x-4">
+                <button onclick="showSection('login-section')" id="login-nav-btn" class="bg-slate-950 hover:bg-emerald-600 text-white px-5 py-3 rounded-2xl text-sm font-bold smooth-transition shadow-lg shadow-slate-100 hover:shadow-emerald-100">
+                    <i class="fa-solid fa-right-to-bracket mr-2"></i>Cont Cartelă RFID
+                </button>
+                <div id="user-logged-in" class="hidden flex items-center space-x-3 bg-emerald-50 px-4 py-2.5 rounded-2xl border border-emerald-100">
+                    <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <span class="text-sm font-bold text-emerald-950">Cartela #VR-2026-ACTIVE</span>
+                    <button onclick="logout()" class="text-xs text-red-600 hover:text-red-800 font-bold pl-2 border-l border-emerald-200 smooth-transition">Deconectare</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTAINER PENTRU TOAST NOTIFICATIONS (NOTIFICĂRI TOAST DINAMICE) -->
+    <div id="toast" class="hidden fixed top-24 right-4 bg-slate-950 text-white px-6 py-4 rounded-2xl shadow-2xl z-50 flex items-center space-x-3 border border-slate-800 transform translate-y-0 transition-all duration-300">
+        <div class="bg-emerald-500/10 p-1.5 rounded-lg text-emerald-400"><i class="fa-solid fa-circle-check text-lg"></i></div>
+        <span id="toast-message" class="text-sm font-bold">Modificările s-au înregistrat în rețea!</span>
+    </div>
+
+    <!-- SPATIU CENTRAL PENTRU COMPONENTE -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-grow">
+
+        <!-- ==================== SECȚIUNEA 1: FORMULAR CONECTARE RFID ==================== -->
+        <section id="login-section" class="max-w-md mx-auto bg-white border border-slate-200 p-8 rounded-3xl shadow-xl my-8 smooth-transition">
+            <div class="text-center mb-8">
+                <span class="bg-emerald-50 text-emerald-700 text-xs px-3 py-1 rounded-full font-extrabold tracking-wider uppercase mb-2 inline-block">Acces Sistem</span>
+                <h2 class="text-2xl font-black text-slate-950">Autentificare Cetățean</h2>
+                <p class="text-sm text-slate-500 mt-2">Introdu datele cartelei tale unice RFID emise de Primărie pentru a vizualiza datele live.</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Cod Unic Cartelă RFID</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-id-card"></i></span>
+                        <input id="login-rfid-input" type="text" required placeholder="Ex: SMART-VR-2026-009X" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Parolă de Siguranță</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <label class="flex items-center text-slate-500 cursor-pointer font-semibold"><input type="checkbox" class="rounded text-emerald-600 mr-2 border-slate-300">Ține-mă minte</label>
+                    <a href="#" onclick="showForgotPassword()" class="text-emerald-600 font-bold hover:underline">Ai pierdut cartela?</a>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-2xl smooth-transition shadow-lg shadow-emerald-100 hover:shadow-emerald-200 flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved mr-2"></i> Conectare Securizată
+                </button>
+            </form>
+        </section>
+
+
+        <!-- ==================== SECȚIUNEA 2: DASHBOARD (ECOSCOR LIVE) ==================== -->
+        <section id="dashboard" class="hidden space-y-8 animate-fadeIn">
+            
+            <!-- Notificare vizitator anonim -->
+            <div id="dashboard-anon-notice" class="bg-gradient-to-r from-amber-50 to-amber-100 border border-amber-200 rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="flex items-start space-x-4">
+                    <div class="bg-amber-500/10 p-3 rounded-2xl text-amber-700"><i class="fa-solid fa-circle-user text-2xl"></i></div>
+                    <div>
+                        <h3 class="font-extrabold text-amber-950">Mod Vizualizare Publică</h3>
+                        <p class="text-sm text-amber-800 mt-1">Sunt afișate datele generice. Conectează-te cu codul cartelei tale RFID pentru a debloca reducerile la taxe și istoricul tău fizic.</p>
+                    </div>
+                </div>
+                <button onclick="showSection('login-section')" class="bg-amber-950 hover:bg-amber-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold smooth-transition shrink-0">
+                    Autentificare Rapidă
+                </button>
+            </div>
+
+            <!-- Titlu Dashboard -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-3xl font-black text-slate-950 tracking-tight">Panoul de Monitorizare Eco-Cetățean</h1>
+                    <p class="text-slate-500 mt-1">Colectare selectivă corectă, monitorizată prin senzori și inteligență artificială în timp real.</p>
+                </div>
+                <div class="bg-white px-4 py-2.5 border border-slate-200 rounded-2xl text-xs font-bold text-slate-500 flex items-center shadow-xs">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-ping"></span> Date Rețea Focșani: <span id="live-time" class="ml-1 font-mono text-emerald-600">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- Grile Indicatori EcoScor -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- CARD ECOSCOR -->
+                <div class="bg-slate-950 text-white p-8 rounded-3xl shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[240px] border border-slate-800">
+                    <div class="absolute -right-8 -bottom-8 text-slate-900 text-9xl font-black select-none pointer-events-none opacity-40">ECO</div>
+                    <div class="flex items-center justify-between z-10">
+                        <span class="text-xs uppercase font-extrabold tracking-widest text-emerald-400">EcoScorul Tău Activ</span>
+                        <span id="ecoscore-badge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] px-3 py-1 rounded-full font-extrabold tracking-wider">ECO-MASTER</span>
+                    </div>
+                    <div class="my-4 z-10">
+                        <span id="ecoscore-value" class="text-6xl font-black tracking-tighter text-glow text-emerald-400">850</span>
+                        <span class="text-slate-400 text-lg font-medium">/ 1000 pct</span>
+                    </div>
+                    <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden z-10">
+                        <div id="ecoscore-progress" class="bg-emerald-500 h-full rounded-full smooth-transition" style="width: 85%"></div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3 z-10"><i class="fa-solid fa-gift text-emerald-400 mr-1.5"></i> Reducere curentă calculată la salubritate: <strong id="discount-preview-text" class="text-white">15%</strong></p>
+                </div>
+
+                <!-- CARD VOLUM COLECTARE -->
+                <div class="bg-white border border-slate-200 p-8 rounded-3xl flex flex-col justify-between min-h-[240px] shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400">Masa Deșeurilor Reciclate</span>
+                        <div class="text-emerald-600 bg-emerald-50 p-3 rounded-2xl"><i class="fa-solid fa-weight-scale text-lg"></i></div>
+                    </div>
+                    <div>
+                        <div class="text-5xl font-black text-slate-950 tracking-tight"><span id="trash-weight">42.8</span> <span class="text-lg font-bold text-slate-400">Kg</span></div>
+                        <div class="flex flex-wrap gap-3 mt-3 text-xs">
+                            <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-droplet mr-1"></i> PET: <span id="pet-weight-disp">18.0</span>kg</span>
+                            <span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-box mr-1"></i> Hârtie: <span id="paper-weight-disp">24.8</span>kg</span>
+                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-wine-glass mr-1"></i> Sticlă: <span id="glass-weight-disp">0.0</span>kg</span>
+                        </div>
+                    </div>
+                    <div class="border-t border-slate-100 pt-3 text-xs text-slate-500 flex justify-between items-center">
+                        <span>Verificare anti-amestec mașină:</span>
+                        <span class="text-emerald-600 font-extrabold flex items-center"><i class="fa-solid fa-shield-halved mr-1 text-sm"></i> ACTIVĂ</span>
+                    </div>
+                </div>
+
+                <!-- CARD STATUS SANCȚIUNI -->
+                <div class="bg-white border border-slate-200 p-8 rounded-3xl flex flex-col justify-between min-h-[240px] shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs uppercase font-extrabold tracking-wider text-slate-400">Control Calitate Sortare</span>
+                        <div id="penalty-icon-bg" class="text-emerald-600 bg-emerald-50 p-3 rounded-2xl"><i class="fa-solid fa-face-smile text-lg"></i></div>
+                    </div>
+                    <div>
+                        <div id="penalty-title" class="text-lg font-extrabold text-slate-950">Conformitate Perfectă</div>
+                        <p id="penalty-desc" class="text-xs text-slate-500 mt-1">Senzorii inteligenți nu au înregistrat erori de sortare la ultimele depuneri.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 text-xs text-slate-600 flex justify-between items-center font-semibold">
+                        <span>Avertismente: <strong id="warn-count" class="text-slate-900">0 / 3</strong></span>
+                        <span class="text-[10px] text-emerald-600 uppercase font-extrabold bg-emerald-100/50 px-2 py-0.5 rounded-md">Fără Amenzi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CALCULATOR DE ECO-PUNCTE & SIMULARE DEPUNERE (SUPER INTERACTIV) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- CALCULATOR INTERACTIV (STÂNGA) -->
+                <div class="lg:col-span-2 bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <span class="text-emerald-600 text-xs font-bold uppercase tracking-widest"><i class="fa-solid fa-calculator mr-1"></i> Încearcă Simulatorul</span>
+                        <h3 class="text-xl font-extrabold text-slate-950 mt-1">Simulează Depunere &amp; Calculează Economiile</h3>
+                        <p class="text-sm text-slate-500">Alege tipul și greutatea estimată pentru a vedea cum se modifică EcoScorul și reducerea la taxele locale.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Selectare material -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">1. Tip Material de Colectat</label>
+                            <select id="calc-material" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 smooth-transition text-slate-700">
+                                <option value="plastic" data-factor="15" data-co2="1.5">PET / Plastic (15 pct/Kg)</option>
+                                <option value="hartie" data-factor="10" data-co2="0.8">Hârtie și Carton (10 pct/Kg)</option>
+                                <option value="sticla" data-factor="20" data-co2="2.0">Sticlă și Ambalaje (20 pct/Kg)</option>
+                                <option value="metal" data-factor="25" data-co2="3.1">Metal și Aluminiu (25 pct/Kg)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Slider Greutate -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-bold text-slate-700 uppercase">2. Masă Estimată (Kg)</label>
+                                <span id="calc-weight-val" class="font-mono text-sm font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-md">5 Kg</span>
+                            </div>
+                            <input id="calc-weight" type="range" min="1" max="50" value="5" oninput="updateCalculator()" class="w-full accent-emerald-600 h-2 bg-slate-100 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Output interactiv instant -->
+                    <div class="grid grid-cols-3 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-100 text-center">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-slate-400 block">EcoScore generat</span>
+                            <span id="calc-pts-out" class="text-2xl font-black text-emerald-600">+75 pct</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-slate-400 block">CO₂ economisit</span>
+                            <span id="calc-co2-out" class="text-2xl font-black text-slate-900">7.5 Kg</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-slate-400 block">Reducere Impozit</span>
+                            <span id="calc-tax-out" class="text-2xl font-black text-blue-600">+1.5%</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button onclick="simulateDeposit()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-2xl text-sm font-bold smooth-transition shadow-lg shadow-emerald-50 flex items-center">
+                            <i class="fa-solid fa-circle-arrow-down mr-2"></i> Execută Depunere Simulată
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ACHIEVEMENT BADGES / SENSUL DE GAMIFICARE (DREAPTA) -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="text-emerald-600 text-xs font-bold uppercase tracking-widest"><i class="fa-solid fa-trophy mr-1"></i> Realizări Active</span>
+                        <h3 class="text-xl font-extrabold text-slate-950 mt-1">Ecosistemul de Medalii</h3>
+                        <p class="text-xs text-slate-500 mt-1">Sistemul de stimulare îți oferă medalii pe care le poți converti în vouchere comerciale la partenerii locali din Focșani.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 my-6">
+                        <div class="border border-slate-150 p-3 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 smooth-transition" onclick="showBadgeDetail('Pionier Ecologist', 'Acordat pentru prima scanare cu succes la stațiile RFID din oraș.')">
+                            <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xl font-black mb-2"><i class="fa-solid fa-seedling"></i></div>
+                            <h4 class="text-xs font-bold text-slate-900">Pionier Verde</h4>
+                            <span class="text-[9px] text-emerald-600 font-extrabold mt-1">DEBLOCAT</span>
+                        </div>
+
+                        <div class="border border-slate-150 p-3 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 smooth-transition" onclick="showBadgeDetail('Campion Plastic-Free', 'Depășește pragul de 30Kg de PET colectat selectiv într-o singură lună calendaristică.')">
+                            <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 text-xl font-black mb-2"><i class="fa-solid fa-bottle-water"></i></div>
+                            <h4 class="text-xs font-bold text-slate-900">Campion PET</h4>
+                            <span class="text-[9px] text-emerald-600 font-extrabold mt-1">DEBLOCAT</span>
+                        </div>
+
+                        <div class="border border-slate-150 p-3 rounded-2xl flex flex-col items-center text-center opacity-60 hover:opacity-100 cursor-pointer hover:border-emerald-500 smooth-transition" onclick="showBadgeDetail('Protectorul Pădurilor', 'Ai reciclat peste 50Kg de hârtie/carton. Salvezi arborii din județul Vrancea!')">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xl font-black mb-2"><i class="fa-solid fa-tree"></i></div>
+                            <h4 class="text-xs font-bold text-slate-900">Erou Hârtie</h4>
+                            <span class="text-[9px] text-slate-400 font-bold mt-1">48% EFECTUAT</span>
+                        </div>
+
+                        <div class="border border-slate-150 p-3 rounded-2xl flex flex-col items-center text-center opacity-60 hover:opacity-100 cursor-pointer hover:border-emerald-500 smooth-transition" onclick="showBadgeDetail('Săptămâna Perfectă', 'Colectează selectiv fără nicio eroare de sortare timp de 4 săptămâni consecutiv.')">
+                            <div class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xl font-black mb-2"><i class="fa-solid fa-calendar-check"></i></div>
+                            <h4 class="text-xs font-bold text-slate-900">Zero Abateri</h4>
+                            <span class="text-[9px] text-slate-400 font-bold mt-1">BLOCAT</span>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] text-slate-400 text-center"><i class="fa-solid fa-info-circle"></i> Apasă pe o medalie pentru detalii de deblocare.</p>
+                </div>
+            </div>
+
+            <!-- Istoric Depuneri Cartelă RFID -->
+            <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
+                <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                    <h3 class="font-bold text-slate-950 text-md">Istoricul Tranzacțiilor înregistrate pe Cartelă</h3>
+                    <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">Actualizare automată</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="text-slate-400 uppercase text-[10px] font-extrabold tracking-wider border-b border-slate-100 bg-slate-50/80">
+                                <th class="py-4 px-6">ID Tranzacție</th>
+                                <th class="py-4 px-6">Locație Stație</th>
+                                <th class="py-4 px-6">Tip Deșeu</th>
+                                <th class="py-4 px-6">Masă Înregistrată</th>
+                                <th class="py-4 px-6">Validare AI Corectă</th>
+                                <th class="py-4 px-6 text-right">Efect Scor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-rows" class="divide-y divide-slate-100 font-medium text-slate-700">
+                            <!-- Tranzacții implicite -->
+                            <tr>
+                                <td class="py-4 px-6 text-slate-400 font-mono">#TRX-9482</td>
+                                <td class="py-4 px-6">Stația Smart 01 - Bld. Unirii (Centru)</td>
+                                <td class="py-4 px-6"><span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold">Plastic (PET)</span></td>
+                                <td class="py-4 px-6">18.0 Kg</td>
+                                <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i> Validat automat</td>
+                                <td class="py-4 px-6 text-emerald-600 text-right font-bold">+270 Pct</td>
+                            </tr>
+                            <tr>
+                                <td class="py-4 px-6 text-slate-400 font-mono">#TRX-9310</td>
+                                <td class="py-4 px-6">Stația Smart 03 - Zona Obor</td>
+                                <td class="py-4 px-6"><span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-lg text-xs font-bold">Carton/Hârtie</span></td>
+                                <td class="py-4 px-6">24.8 Kg</td>
+                                <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i> Validat automat</td>
+                                <td class="py-4 px-6 text-emerald-600 text-right font-bold">+248 Pct</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECȚIUNEA 3: HARTĂ STAȚII ȘI COMPETIȚIE CARTIERE ==================== -->
+        <section id="map" class="hidden space-y-8 animate-fadeIn">
+            <div>
+                <h1 class="text-3xl font-black text-slate-950 tracking-tight">Harta Rețelei de Reciclare Focșani</h1>
+                <p class="text-slate-500 mt-1">Interacționează cu harta pentru a vedea locațiile fizice și statusul de execuție al noilor insule inteligente de salubrizare.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- REPREZENTARE GRAFICĂ HĂRTĂ FICTIVĂ (STÂNGA) -->
+                <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-3xl p-6 min-h-[420px] flex flex-col justify-between relative overflow-hidden shadow-2xl">
+                    <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                    <div class="absolute inset-0 bg-gradient-to-tr from-emerald-950/20 to-slate-950 pointer-events-none"></div>
+                    
+                    <div class="z-10 flex justify-between items-center text-white">
+                        <span class="text-xs font-bold tracking-widest text-emerald-400 uppercase"><i class="fa-solid fa-satellite mr-1"></i> Interfață Tehnologică Hartă</span>
+                        <span class="bg-slate-800 text-[10px] px-2.5 py-1 rounded-md text-slate-300 border border-slate-700 font-mono">Municipiul Focșani 2026</span>
+                    </div>
+
+                    <!-- Puncte interactive pe hartă direct în CSS -->
+                    <div class="z-10 my-auto grid grid-cols-2 gap-8 relative px-4 py-8">
+                        <div onclick="highlightStation(1)" class="bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-emerald-500/30 flex items-center space-x-3 text-white cursor-pointer hover:border-emerald-400 smooth-transition transform hover:scale-105 self-start">
+                            <div class="w-3.5 h-3.5 rounded-full bg-emerald-500 animate-ping"></div>
+                            <div>
+                                <h4 class="text-xs font-extrabold">ST-01 Centru</h4>
+                                <p class="text-[10px] text-slate-400">Bulevardul Unirii - ACTIVĂ</p>
+                            </div>
+                        </div>
+
+                        <div onclick="highlightStation(2)" class="bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-amber-500/30 flex items-center space-x-3 text-white cursor-pointer hover:border-amber-400 smooth-transition transform hover:scale-105 self-end">
+                            <div class="w-3.5 h-3.5 rounded-full bg-amber-500"></div>
+                            <div>
+                                <h4 class="text-xs font-extrabold">ST-02 Cartier Sud</h4>
+                                <p class="text-[10px] text-amber-400">În execuție (65%)</p>
+                            </div>
+                        </div>
+
+                        <div onclick="highlightStation(3)" class="bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-emerald-500/30 flex items-center space-x-3 text-white cursor-pointer hover:border-emerald-400 smooth-transition transform hover:scale-105">
+                            <div class="w-3.5 h-3.5 rounded-full bg-emerald-500"></div>
+                            <div>
+                                <h4 class="text-xs font-extrabold">ST-03 Obor</h4>
+                                <p class="text-[10px] text-slate-400">Piața Obor - ACTIVĂ</p>
+                            </div>
+                        </div>
+
+                        <div onclick="highlightStation(4)" class="bg-slate-900/90 backdrop-blur-md p-4 rounded-2xl border border-amber-500/20 flex items-center space-x-3 text-white cursor-not-allowed opacity-50">
+                            <div class="w-3 h-3 rounded-full bg-amber-500/45"></div>
+                            <div>
+                                <h4 class="text-xs font-bold">ST-04 Mândrești</h4>
+                                <p class="text-[10px] text-slate-400">Planificat (10%)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="z-10 flex gap-4 text-xs text-slate-400 border-t border-slate-800 pt-4 font-semibold">
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mr-2"></span> Stație Funcțională (Scanare RFID disponibilă)</span>
+                        <span class="flex items-center"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 mr-2"></span> Șantier / Montare structură</span>
+                    </div>
+                </div>
+
+                <!-- LISTĂ DETALII STAȚII ȘI COMPETIȚIE CARTIERE (DREAPTA) -->
+                <div class="space-y-6">
+                    <h3 class="font-extrabold text-slate-950 text-lg">Stadiul Unităților din Proiect</h3>
+                    
+                    <div id="station-card-1" class="bg-white border border-slate-200 p-4 rounded-2xl flex items-center justify-between shadow-xs smooth-transition">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-emerald-50 text-emerald-700 p-3 rounded-xl"><i class="fa-solid fa-building-circle-check"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-950">Stația 01 - Bulevardul Unirii</h4>
+                                <p class="text-xs text-slate-500">Structură 3D gata de operare</p>
+                            </div>
+                        </div>
+                        <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-1 rounded-md font-extrabold uppercase">Activă</span>
+                    </div>
+
+                    <div id="station-card-2" class="bg-white border border-slate-200 p-4 rounded-2xl shadow-xs smooth-transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-amber-50 text-amber-700 p-3 rounded-xl"><i class="fa-solid fa-helmet-safety"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-slate-950">Stația 02 - Cartier Sud</h4>
+                                    <p class="text-xs text-slate-500">Conectare barieră digitală</p>
+                                </div>
+                            </div>
+                            <span class="bg-amber-100 text-amber-800 text-[10px] px-2.5 py-1 rounded-md font-extrabold uppercase">65% Gata</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                            <div class="bg-amber-500 h-full rounded-full" style="width: 65%"></div>
+                        </div>
+                    </div>
+
+                    <!-- COMPETIȚIE INTRE CARTIERE (GAMIFICATION EXTRA) -->
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl space-y-4">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400"><i class="fa-solid fa-medal mr-1"></i> Competiția Cartiere Curate Focșani</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold">1. Centru (Bld. Unirii)</span>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-mono text-emerald-400" id="votes-centru">1,842 pct</span>
+                                    <button onclick="supportNeighborhood('centru')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded smooth-transition">Susține</button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold">2. Piața Obor</span>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-mono text-emerald-400" id="votes-obor">1,240 pct</span>
+                                    <button onclick="supportNeighborhood('obor')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded smooth-transition">Susține</button>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold">3. Cartier Sud</span>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-mono text-emerald-400" id="votes-sud">840 pct</span>
+                                    <button onclick="supportNeighborhood('sud')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded smooth-transition">Susține</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECȚIUNEA 4: PRINTER 3D & CONFIGURATOR STL (NOU!) ==================== -->
+        <section id="3d-printer" class="hidden space-y-8 animate-fadeIn">
+            <div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold uppercase">Prototip Local</span>
+                <h1 class="text-3xl font-black text-slate-950 tracking-tight mt-2">Configurator Coș Inteligent (Fișiere STL)</h1>
+                <p class="text-slate-500 mt-1">Configurează parametrii fizici ai coșului tău personalizat înainte de a exporta stadiul STL pentru printarea 3D a șasiului.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- CONTROALE CONFIGURATOR (STÂNGA) -->
+                <div class="bg-white border border-slate-200 rounded-3xl p-8 shadow-sm space-y-6">
+                    <h3 class="font-extrabold text-slate-950 text-md border-b border-slate-100 pb-3">Parametri Printare 3D</h3>
+                    
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-xs font-bold text-slate-700 uppercase">Capacitate Unitate (Litri)</label>
+                            <span id="stl-capacity-disp" class="font-mono text-xs font-bold text-emerald-600">80 L</span>
+                        </div>
+                        <input id="stl-capacity" type="range" min="50" max="150" value="80" oninput="updateSTLModel()" class="w-full accent-emerald-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Număr de Compartimente (Fracții)</label>
+                        <select id="stl-compartments" onchange="updateSTLModel()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3 px-4 text-sm font-semibold text-slate-700 focus:outline-none">
+                            <option value="1">1 Compartiment (Mono-Fracție)</option>
+                            <option value="2">2 Compartimente (Dual)</option>
+                            <option value="3" selected>3 Compartimente (Standard Colectare)</option>
+                            <option value="4">4 Compartimente (Multi-Fracție Extinsă)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Culoare Capac Capacitate AI</label>
+                        <div class="flex space-x-3">
+                            <button onclick="changeSTLColor('#10b981')" class="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white ring-2 ring-emerald-500/20"></button>
+                            <button onclick="changeSTLColor('#3b82f6')" class="w-8 h-8 rounded-full bg-blue-500 border-2 border-white hover:ring-2 hover:ring-blue-500/20"></button>
+                            <button onclick="changeSTLColor('#f59e0b')" class="w-8 h-8 rounded-full bg-amber-500 border-2 border-white hover:ring-2 hover:ring-amber-500/20"></button>
+                            <button onclick="changeSTLColor('#1e293b')" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-white hover:ring-2 hover:ring-slate-800/20"></button>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-150">
+                        <button onclick="simulateSTLExport()" class="w-full bg-slate-950 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl smooth-transition shadow-md flex items-center justify-center">
+                            <i class="fa-solid fa-download mr-2"></i> Descarcă Fișier Proiect (.STL)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PREVIZUALIZARE INTERACTIVĂ MODEL CSS (DREAPTA) -->
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-8 flex flex-col items-center justify-center relative overflow-hidden min-h-[400px]">
+                    <div class="absolute inset-0 opacity-5 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    <div class="absolute top-4 left-4 text-[10px] font-mono text-emerald-400 uppercase tracking-widest"><i class="fa-solid fa-code mr-1"></i> Redare Machetă Grafică Live</div>
+                    
+                    <!-- Corpul Machetei Coșului -->
+                    <div id="stl-preview-body" class="w-48 bg-slate-800 rounded-3xl border border-slate-700 shadow-2xl relative smooth-transition flex flex-col justify-between overflow-hidden" style="height: 240px;">
+                        
+                        <!-- Capacul variabil colorat -->
+                        <div id="stl-preview-lid" class="w-full h-8 bg-emerald-500 smooth-transition flex items-center justify-center text-white text-[10px] font-bold">
+                            Ffantă Cititor RFID
+                        </div>
+
+                        <!-- Linii divizoare compartimente -->
+                        <div id="stl-preview-lines" class="flex h-full w-full justify-around items-center px-4">
+                            <div class="h-full w-0.5 bg-slate-700/60"></div>
+                            <div class="h-full w-0.5 bg-slate-700/60"></div>
+                        </div>
+
+                        <!-- Detaliu ecran LCD simulat -->
+                        <div class="absolute top-12 left-1/2 transform -translate-x-1/2 w-16 h-8 bg-slate-950 rounded-lg border border-slate-800 flex items-center justify-center">
+                            <span class="text-[8px] font-mono text-emerald-400 animate-pulse">RFID ON</span>
+                        </div>
+
+                        <div class="w-full text-center pb-3 text-[10px] font-bold text-slate-500 tracking-wider">ECOSMART 3D</div>
+                    </div>
+
+                    <!-- Info Tehnică Modificată în Timp Real -->
+                    <div class="mt-6 text-slate-400 text-xs font-mono text-center space-y-1">
+                        <p>Șasiu: <span id="info-chassis" class="text-white">Modular STL-V3</span></p>
+                        <p>Capacitate: <span id="info-capacity" class="text-white">80 Litri</span> | Compartimente: <span id="info-comps" class="text-white">3 Fracții</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECȚIUNEA 5: PORTAL LEGISLATIV ȘI CONTRACTE ==================== -->
+        <section id="portal" class="hidden space-y-8 animate-fadeIn">
+            
+            <!-- INSTRUMENT DE VERIFICARE CONTRACT / COD CARTEALĂ -->
+            <div class="bg-gradient-to-r from-emerald-800 to-emerald-950 text-white p-8 rounded-3xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <h3 class="text-xl font-extrabold tracking-tight">Verifică Validitatea Contractului tău Cadru</h3>
+                    <p class="text-emerald-200 text-sm mt-1">Introdu numărul tău de contract sau codul de pe cartelă pentru o verificare securizată.</p>
+                </div>
+                <div class="flex w-full md:w-auto space-x-2">
+                    <input id="contract-search-val" type="text" placeholder="SMART-VR-2026-009X" class="bg-white/10 text-white placeholder-emerald-300/60 px-4 py-3 rounded-xl border border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 font-mono w-full md:w-64">
+                    <button onclick="verifyContractCode()" class="bg-white text-emerald-950 font-bold px-6 py-3 rounded-xl hover:bg-emerald-50 smooth-transition text-sm shrink-0">Verifică</button>
+                </div>
+            </div>
+
+            <!-- ACORDEON DETALIAT DE TERMENI ȘI CONDIȚII (STRUCTURĂ DE TOP) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Acordeon termeni (Stânga) -->
+                <div class="lg:col-span-2 space-y-4">
+                    <h2 class="text-2xl font-black text-slate-950">Acorduri de Utilizare &amp; Reglementări Fiscale</h2>
+                    <p class="text-slate-500 text-sm">Pentru conformitatea cu directivele europene, sistemul aplică norme stricte de monitorizare a corectitudinii consumeriste.</p>
+                    
+                    <!-- Articolul 1 -->
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden smooth-transition">
+                        <button onclick="toggleAccordion(1)" class="w-full text-left px-6 py-4 font-bold text-slate-900 bg-slate-50/50 hover:bg-slate-50 flex justify-between items-center smooth-transition">
+                            <span>Articolul 1. Primirea și Garanția Cartelei RFID</span>
+                            <i id="acc-icon-1" class="fa-solid fa-chevron-down text-slate-400 smooth-transition"></i>
+                        </button>
+                        <div id="acc-content-1" class="hidden px-6 py-4 text-xs text-slate-600 border-t border-slate-100 leading-relaxed space-y-2">
+                            <p>Fiecare gospodărie din Municipiul Focșani înregistrată la Direcția de Dezvoltare Servicii Publice primește o singură cartelă RFID securizată gratuită. Pierderea sau distrugerea voluntară a cartelei implică o taxă de re-emitere în valoare de 25 RON și necesită deplasarea la centrul de asistență.</p>
+                        </div>
+                    </div>
+
+                    <!-- Articolul 2 -->
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden smooth-transition">
+                        <button onclick="toggleAccordion(2)" class="w-full text-left px-6 py-4 font-bold text-slate-900 bg-slate-50/50 hover:bg-slate-50 flex justify-between items-center smooth-transition">
+                            <span>Articolul 2. Protecția Datelor de Monitorizare (GDPR)</span>
+                            <i id="acc-icon-2" class="fa-solid fa-chevron-down text-slate-400 smooth-transition"></i>
+                        </button>
+                        <div id="acc-content-2" class="hidden px-6 py-4 text-xs text-slate-600 border-t border-slate-100 leading-relaxed">
+                            <p>Senzorii montați în gura de colectare a stațiilor smart analizează doar densitatea, structura chimică superficială și greutatea materialului deșeului. Nu sunt stocate imagini video cu fețele utilizatorilor, iar datele de istoric sunt protejate conform Regulamentului European GDPR 2016/679.</p>
+                        </div>
+                    </div>
+
+                    <!-- Articolul 3 -->
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden smooth-transition">
+                        <button onclick="toggleAccordion(3)" class="w-full text-left px-6 py-4 font-bold text-slate-900 bg-slate-50/50 hover:bg-slate-50 flex justify-between items-center smooth-transition">
+                            <span>Articolul 3. Procedura de Penalizare Fecală (Sistemul de Sancțiuni)</span>
+                            <i id="acc-icon-3" class="fa-solid fa-chevron-down text-slate-400 smooth-transition"></i>
+                        </button>
+                        <div id="acc-content-3" class="hidden px-6 py-4 text-xs text-slate-600 border-t border-slate-100 leading-relaxed space-y-2">
+                            <p>Fiecare cetățean are obligația de a separa materialele. Depunerea de deșeuri menajere nesortate (fracție umedă) în compartimentul de PET-uri duce la emiterea unui <strong>Avertisment Digital</strong> pe platformă.</p>
+                            <p>La cumulul de 3 avertismente succesive, se suspendă automat reducerea de taxă pentru o perioadă de 6 luni calendaristice.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalii cadru legal (Dreapta) -->
+                <div class="bg-white border border-slate-200 p-6 rounded-3xl space-y-4">
+                    <h3 class="font-extrabold text-slate-950 text-md">Documente Oficiale</h3>
+                    
+                    <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                        <div class="bg-emerald-100 text-emerald-800 p-2.5 rounded-lg text-sm"><i class="fa-solid fa-file-pdf"></i></div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-900 block">Regulament Tehnic_v1.2</span>
+                            <span class="text-[10px] text-slate-400 block font-mono">PDF (4.2 MB) | Descarcă</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl">
+                        <div class="bg-emerald-100 text-emerald-800 p-2.5 rounded-lg text-sm"><i class="fa-solid fa-file-shield"></i></div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-900 block">Acord de Licențiere STL 3D</span>
+                            <span class="text-[10px] text-slate-400 block font-mono">DOCX (1.8 MB) | Descarcă</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-emerald-500/10 rounded-2xl border border-emerald-500/20 text-xs text-emerald-950 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-emerald-600 mr-1.5 text-sm"></i>
+                        Sistemul de reciclare EcoSmart din Focșani depășește standardele vest-europene datorită automatizării logistice complete de la gura de gunoi până la transportul etanș.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECȚIUNEA 6: FORMULAR SESIZĂRI / RECLAMAȚII ==================== -->
+        <section id="complaints" class="hidden max-w-2xl mx-auto bg-white border border-slate-200 p-8 rounded-3xl shadow-sm animate-fadeIn">
+            <div class="mb-6">
+                <span class="bg-red-50 text-red-700 text-xs px-3 py-1 rounded-full font-bold uppercase">Control de Calitate Servicii</span>
+                <h2 class="text-2xl font-black text-slate-950 mt-2">Formular de Sesizări și Reclamații</h2>
+                <p class="text-sm text-slate-500 mt-1">Raportează direct comportamente abuzive sau defecțiuni fizice fără a întrerupe procesarea.</p>
+            </div>
+
+            <form onsubmit="handleComplaintSubmit(event)" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Nume Complet Cetățean</label>
+                        <input type="text" required placeholder="Ex: Popescu Gheorghe" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Cod Cartelă RFID (Opțional)</label>
+                        <input id="complaint-rfid" type="text" placeholder="SMART-VR-2026-009X" class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Tipul Incidentului raportat</label>
+                    <select required class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition text-slate-700">
+                        <option value="">Alege o opțiune...</option>
+                        <option value="amestecare">Operatorul de colectare a vărsat fracțiile în aceeași cuvă a mașinii</option>
+                        <option value="senzor-defect">Stația inteligentă nu îmi citește codul de cartelă</option>
+                        <option value="avarie-cos">Coșul printat 3D este deteriorat sau are clapeta blocată</option>
+                        <option value="eroare-scor">Eroare de calcul a EcoScorului pe platformă</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Descriere Detaliată a Faptelor</label>
+                    <textarea required rows="4" placeholder="Scrie cât mai multe detalii (locația stației, ora incidentului, numărul de înmatriculare al utilajului de transport)..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-3.5 px-4 text-sm font-semibold focus:outline-none focus:border-emerald-500 focus:bg-white smooth-transition"></textarea>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs text-slate-500 flex items-start space-x-3">
+                    <i class="fa-solid fa-circle-info text-emerald-500 text-lg mt-0.5"></i>
+                    <p class="leading-relaxed">Trimiterea acestui formular nu blochează interfața platformei. O notificare de confirmare va fi generată instant, iar sistemul te va redirecționa pe tabloul tău de bord.</p>
+                </div>
+
+                <div class="flex space-x-3 pt-2">
+                    <button type="button" onclick="showSection('dashboard')" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 rounded-2xl smooth-transition text-sm">
+                        Anulează
+                    </button>
+                    <button type="submit" class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl smooth-transition text-sm shadow-lg shadow-emerald-50">
+                        Trimite Sesizare Oficială
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- FOOTER DETALIAT (DATE CADRU CONTRACT) -->
+    <footer class="bg-white border-t border-slate-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-semibold text-slate-400">
+            <div>
+                &copy; 2026 <span class="text-slate-800 font-extrabold">EcoSmart Focșani</span>. Sistem Pilot de Excelență în Reciclare.
+            </div>
+            <div class="flex flex-wrap justify-center gap-6">
+                <span>Cod Nod Tehnologic: <strong class="text-slate-700 font-mono">FTC-9482-VR</strong></span>
+                <span>Contract Cadru Autorizat: <strong class="text-slate-700 font-mono">Nr. SMART-VR-2026-009X</strong></span>
+                <a href="#" onclick="showSection('portal')" class="hover:text-emerald-600 smooth-transition">Proceduri Legalitate</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERFAȚĂ INTELIGENTĂ AI CHATBOT (DREAPTA JOS) -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <!-- Fereastră de chat (ascunsă implicit) -->
+        <div id="ai-chat-window" class="hidden w-80 sm:w-96 bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden mb-3 flex flex-col smooth-transition">
+            <!-- Header chat-bot -->
+            <div class="bg-slate-950 text-white p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-white text-lg"><i class="fa-solid fa-robot"></i></div>
+                    <div>
+                        <h4 class="text-xs font-extrabold">Asistent Tehnic AI Focșani</h4>
+                        <p class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Suport Ecologic Instant</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIChat()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Zona de mesaje live -->
+            <div id="chat-messages-box" class="p-4 h-64 overflow-y-auto space-y-3 bg-slate-50 text-xs leading-relaxed">
+                <div class="bg-emerald-600 text-white p-3.5 rounded-2xl rounded-tl-none max-w-[85%] font-medium">
+                    Salut! Sunt asistentul virtual EcoSmart. Cu ce problemă tehnică referitoare la sistemul RFID sau mașinile de salubritate te confrunți în Focșani?
+                </div>
+            </div>
+
+            <!-- Întrebări Prestabile corelate direct cu detaliile temei -->
+            <div class="p-2.5 border-t border-slate-100 bg-white space-y-1">
+                <p class="text-[9px] font-bold text-slate-400 uppercase px-2 mb-1">Subiecte frecvente:</p>
+                
+                <button onclick="askPresetQuestion('Cum se evită amestecarea gunoiului selectat în mașină?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-100 text-slate-700 p-2 rounded-xl text-[10px] font-bold block smooth-transition">
+                    <i class="fa-solid fa-truck-ramp-box mr-1 text-emerald-500"></i> Cum se evită amestecarea deșeurilor?
+                </button>
+                <button onclick="askPresetQuestion('Ce fac dacă îmi dă eroare cartela RFID la insulă?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-100 text-slate-700 p-2 rounded-xl text-[10px] font-bold block smooth-transition">
+                    <i class="fa-solid fa-id-card mr-1 text-emerald-500"></i> Cartela RFID dă eroare la citire.
+                </button>
+                <button onclick="askPresetQuestion('Cum este calculat procentul de reducere fiscală?')" class="w-full text-left bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-100 text-slate-700 p-2 rounded-xl text-[10px] font-bold block smooth-transition">
+                    <i class="fa-solid fa-percent mr-1 text-emerald-500"></i> Detalii reducere impozit EcoScore.
+                </button>
+            </div>
+        </div>
+
+        <!-- Buton flotant deschidere chat -->
+        <button onclick="toggleAIChat()" class="bg-slate-950 hover:bg-emerald-600 text-white p-4 rounded-full shadow-2xl flex items-center justify-center space-x-2 smooth-transition border border-slate-800">
+            <i class="fa-solid fa-comment-dots text-xl"></i>
+            <span class="text-xs font-extrabold pr-2 hidden sm:inline">Întreabă AI Suport</span>
+        </button>
+    </div>
+
+    <!-- LOGICA ȘI INTERACTIVITATEA JAVASCRIPT COMPLETĂ -->
+    <script>
+        // Setare ceas live pentru realism rețea
+        function updateLiveTime() {
+            const timeSpan = document.getElementById('live-time');
+            if (timeSpan) {
+                timeSpan.innerText = new Date().toLocaleString('ro-RO', {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            }
+        }
+        updateLiveTime();
+        setInterval(updateLiveTime, 1000);
+
+        // Management Secțiuni (Single Page Application feel)
+        function showSection(sectionId) {
+            const sections = ['login-section', 'dashboard', 'map', 'portal', 'complaints', '3d-printer'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Re-evaluare clasă activă pe navigație pentru styling discret (opțional)
+            if(window.innerWidth < 640) {
+                document.getElementById('ai-chat-window').classList.add('hidden');
+            }
+        }
+
+        // Simulare autentificare cu cartela din baza de date a primăriei Focșani
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const enteredRFID = document.getElementById('login-rfid-input').value || "SMART-VR-2026-009X";
+
+            // Modificare UI în navbar
+            document.getElementById('login-nav-btn').classList.add('hidden');
+            document.getElementById('user-logged-in').classList.remove('hidden');
+            document.getElementById('dashboard-anon-notice').classList.add('hidden');
+            
+            // Completare automată coduri RFID pentru formular reclamații
+            document.getElementById('complaint-rfid').value = enteredRFID;
+
+            // Încărcare date simulate specifice
+            document.getElementById('ecoscore-value').innerText = "895";
+            document.getElementById('ecoscore-progress').style.width = "89.5%";
+            document.getElementById('trash-weight').innerText = "54.2";
+            document.getElementById('pet-weight-disp').innerText = "18.0";
+            document.getElementById('paper-weight-disp').innerText = "24.8";
+            document.getElementById('glass-weight-disp').innerText = "11.4";
+            document.getElementById('discount-preview-text').innerText = "20% Reducere";
+
+            showToast("Datele cartelei " + enteredRFID + " au fost preluate din server!");
+            showSection('dashboard');
+        }
+
+        // Deconectare și revenire la starea anonimă securizată
+        function logout() {
+            document.getElementById('login-nav-btn').classList.remove('hidden');
+            document.getElementById('user-logged-in').classList.add('hidden');
+            document.getElementById('dashboard-anon-notice').classList.remove('hidden');
+            
+            // Resetare date dashboard la starea default
+            document.getElementById('ecoscore-value').innerText = "850";
+            document.getElementById('ecoscore-progress').style.width = "85%";
+            document.getElementById('trash-weight').innerText = "42.8";
+            document.getElementById('pet-weight-disp').innerText = "18.0";
+            document.getElementById('paper-weight-disp').innerText = "24.8";
+            document.getElementById('glass-weight-disp').innerText = "0.0";
+            document.getElementById('discount-preview-text').innerText = "15%";
+            document.getElementById('complaint-rfid').value = "";
+
+            showToast("Sesiunea cartelei RFID s-a închis.");
+            showSection('dashboard');
+        }
+
+        // Calculatorul Inteligent de EcoScore (Live Update pe Sliders)
+        function updateCalculator() {
+            const materialSelect = document.getElementById('calc-material');
+            const factor = parseFloat(materialSelect.options[materialSelect.selectedIndex].getAttribute('data-factor'));
+            const co2Factor = parseFloat(materialSelect.options[materialSelect.selectedIndex].getAttribute('data-co2'));
+            
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            
+            document.getElementById('calc-weight-val').innerText = weight + " Kg";
+            
+            const scoreIncr = Math.round(weight * factor);
+            const co2Saved = (weight * co2Factor).toFixed(1);
+            const taxDiscount = (weight * 0.1).toFixed(2);
+            
+            document.getElementById('calc-pts-out').innerText = "+" + scoreIncr + " pct";
+            document.getElementById('calc-co2-out').innerText = co2Saved + " Kg";
+            document.getElementById('calc-tax-out').innerText = "+" + taxDiscount + "%";
+        }
+
+        // Executare depunere simulată (Modifică live istoricul de tranzacții din tabel)
+        function simulateDeposit() {
+            const materialSelect = document.getElementById('calc-material');
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const materialName = materialSelect.options[materialSelect.selectedIndex].text.split('(')[0].trim();
+            const factor = parseFloat(materialSelect.options[materialSelect.selectedIndex].getAttribute('data-factor'));
+            const scoreIncr = Math.round(weight * factor);
+
+            // Generare rând nou de tabel
+            const tbody = document.getElementById('transaction-rows');
+            const row = document.createElement('tr');
+            row.className = "bg-emerald-50/50 font-medium text-slate-700 animate-pulse";
+            
+            const randomTrx = "#TRX-" + Math.floor(Math.random() * 9000 + 1000);
+            row.innerHTML = `
+                <td class="py-4 px-6 text-slate-400 font-mono">${randomTrx}</td>
+                <td class="py-4 px-6">Stația Smart 01 - Bld. Unirii (Centru)</td>
+                <td class="py-4 px-6"><span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg text-xs font-bold">${materialName}</span></td>
+                <td class="py-4 px-6">${weight.toFixed(1)} Kg</td>
+                <td class="py-4 px-6 text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i> Depunere Confirmată</td>
+                <td class="py-4 px-6 text-emerald-600 text-right font-bold">+${scoreIncr} Pct</td>
+            `;
+            
+            // Inserare ca prim element în tabel
+            tbody.insertBefore(row, tbody.firstChild);
+
+            // Actualizare valori de dashboard live pentru utilizator
+            const currentScore = parseInt(document.getElementById('ecoscore-value').innerText);
+            const nextScore = Math.min(1000, currentScore + scoreIncr);
+            document.getElementById('ecoscore-value').innerText = nextScore;
+            document.getElementById('ecoscore-progress').style.width = (nextScore / 10) + "%";
+
+            const currentWeight = parseFloat(document.getElementById('trash-weight').innerText);
+            document.getElementById('trash-weight').innerText = (currentWeight + weight).toFixed(1);
+
+            showToast("Depunerea s-a realizat! EcoScorul tău a fost creditat cu " + scoreIncr + " puncte.");
+        }
+
+        // Configuratorul de Model 3D STL (Actualizare visuală parametrii)
+        function updateSTLModel() {
+            const capacity = document.getElementById('stl-capacity').value;
+            const compartments = document.getElementById('stl-compartments').value;
+            
+            document.getElementById('stl-capacity-disp').innerText = capacity + " L";
+            document.getElementById('info-capacity').innerText = capacity + " Litri";
+            document.getElementById('info-comps').innerText = compartments + " Fracții";
+
+            // Modificare fizică a înălțimii elementului CSS în funcție de capacitate
+            const previewBody = document.getElementById('stl-preview-body');
+            const newHeight = Math.round(180 + (capacity - 50) * 1.2);
+            previewBody.style.height = newHeight + "px";
+
+            // Generare linii divizoare conform compartimentelor alese
+            const linesContainer = document.getElementById('stl-preview-lines');
+            linesContainer.innerHTML = '';
+            for(let i = 1; i < compartments; i++) {
+                const divider = document.createElement('div');
+                divider.className = "h-full w-0.5 bg-slate-700/60";
+                linesContainer.appendChild(divider);
+            }
+        }
+
+        // Schimbare culoare capac model STL
+        function changeSTLColor(hexColor) {
+            document.getElementById('stl-preview-lid').style.backgroundColor = hexColor;
+            showToast("Culoarea capacului a fost salvată în setările fișierului STL.");
+        }
+
+        // Simulare descărcare fișier STL (Fără freeze)
+        function simulateSTLExport() {
+            showToast("S-a generat codul G-Code! Descărcarea fișierului model_cos_focsani.stl a început.");
+        }
+
+        // Sistem de Votare / Susținere Cartiere în Competiția Curățeniei
+        function supportNeighborhood(name) {
+            const spanId = "votes-" + name;
+            const span = document.getElementById(spanId);
+            let currentVal = parseInt(span.innerText.replace(/,/g, ''));
+            currentVal += 10; // Adaugă 10 puncte la fiecare clic
+            span.innerText = currentVal.toLocaleString('en-US') + " pct";
+            showToast("Ai susținut cartierul tău! Mulțumim pentru implicare.");
+        }
+
+        // Verificator cod contract
+        function verifyContractCode() {
+            const inputVal = document.getElementById('contract-search-val').value.trim();
+            if(inputVal === "SMART-VR-2026-009X" || inputVal === "VR-2026-ACTIVE") {
+                showToast("Contract Valid! Asociat cu adresa: Bld. Unirii, Focșani.");
+            } else {
+                showToast("Contractul nu figurează în baza DDSP Focșani. Încearcă: SMART-VR-2026-009X");
+            }
+        }
+
+        // Gestionare Acordeon Termeni
+        function toggleAccordion(id) {
+            const content = document.getElementById('acc-content-' + id);
+            const icon = document.getElementById('acc-icon-' + id);
+            
+            content.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        // Transmitere sesizare fără blocarea paginii (Toast & Redirecționare instantă)
+        function handleComplaintSubmit(event) {
+            event.preventDefault();
+            event.target.reset();
+            showToast("Sesizarea ta a fost depusă oficial în sistemul de control. Mulțumim!");
+            showSection('dashboard');
+        }
+
+        // Notificare pierdere cartelă
+        function showForgotPassword() {
+            showToast("Te rugăm să contactezi Direcția de Dezvoltare Servicii Publice la telefon: 0237 236 000.");
+        }
+
+        // Evidențiere stație la clicul pe hartă
+        function highlightStation(id) {
+            showToast("Ai selectat detaliile pentru Stația " + id);
+        }
+
+        // Afișare modal detalii realizări / medalii
+        function showBadgeDetail(title, requirement) {
+            showToast("Medalie: " + title + " - Cerință: " + requirement);
+        }
+
+        // Manager Pop-up Toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('hidden');
+            toast.style.transform = "translateY(-10px)";
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.style.transform = "translateY(0)";
+            }, 5000);
+        }
+
+        // Toggle Widget AI Chat
+        function toggleAIChat() {
+            const win = document.getElementById('ai-chat-window');
+            win.classList.toggle('hidden');
+        }
+
+        // Răspunsuri pre-stabilite pentru Asistent AI
+        function askPresetQuestion(questionText) {
+            const chatBox = document.getElementById('chat-messages-box');
+            
+            // Mesaj trimis de utilizator
+            const userMsg = document.createElement('div');
+            userMsg.className = "bg-slate-200 text-slate-800 p-3 rounded-2xl rounded-tr-none max-w-[85%] ml-auto text-right font-medium";
+            userMsg.innerText = questionText;
+            chatBox.appendChild(userMsg);
+
+            let botResponse = "Sistemul este momentan în revizie tehnică. Te rugăm să depui o sesizare oficială prin intermediul formularului.";
+            if(questionText.includes("amestecarea")) {
+                botResponse = "Sistemul din Focșani folosește mașini speciale cu pereți desparțitori ermetici. Deșeurile sunt golite simultan din pubele, însă rămân perfect separate în interiorul mașinii! Nu există risc de amestecare.";
+            } else if (questionText.includes("RFID")) {
+                botResponse = "Dacă senzorul nu recunoaște cartela RFID, șterge suprafața acesteia sau asigură-te că nu ai contul suspendat ca urmare a 3 avertismente succesive de sortare incorectă.";
+            } else if (questionText.includes("reducere")) {
+                botResponse = "Fiecare punct acumulat din depunerea corectă de materiale reciclabile (PET, hârtie, carton, sticlă, aluminiu) crește scorul tău. Un EcoScore de peste 800 de puncte aduce o reducere automată de 15% - 20% la taxa locală de salubritate!";
+            }
+
+            // Simulare întârziere scriere asistent AI
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = "bg-emerald-600 text-white p-3.5 rounded-2xl rounded-tl-none max-w-[85%]";
+                botMsg.innerText = botResponse;
+                chatBox.appendChild(botMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 500);
+        }
+
+        // Rulare calculator implicit la deschiderea paginii
+        updateCalculator();
+    </script>
+</body>
+</html>
